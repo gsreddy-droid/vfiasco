@@ -1099,13 +1099,15 @@ def get_interface_ip_address(session, interface):
     return None
 
 
-def migrate(session, domain, dest_ip_address, option="--live"):
+def migrate(session, domain, dest_ip_address, option="--live", timeout=None):
     cmd = "virsh migrate"
     if option:
         cmd += " %s" % option
     cmd += " --domain %s" % domain
     dest_url = "qemu+ssh://%s/system" % dest_ip_address
     cmd += " --desturi %s --listen-address %s" % (dest_url, dest_ip_address)
+    if timeout is not None:
+        cmd += " --timeout %d" % timeout
     cmd_result = session.get_output_status(cmd)
     cmd_status = cmd_result[0]
     if cmd_status != 0:

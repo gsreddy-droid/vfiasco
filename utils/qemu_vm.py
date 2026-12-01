@@ -2357,10 +2357,12 @@ class VM(object):
             raise exc[0]
         return self.check_domain_jobinfo(_log=log)
 
-    def migrate_back(self, dest_session, source_ip_address, option="--live"):
+    def migrate_back(
+        self, dest_session, source_ip_address, option="--live", timeout=None
+    ):
         """Migrate the domain from the destination host back to the source."""
         if not remote.migrate(
-            dest_session, self.domain_name, source_ip_address, option
+            dest_session, self.domain_name, source_ip_address, option, timeout
         ):
             return False
         r = process.run("/bin/virsh domstate %s" % self.domain_name, ignore_status=True)

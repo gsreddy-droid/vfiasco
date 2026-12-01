@@ -50,7 +50,7 @@ def run(feature, device_name, domain_name, machine_type, bios, numpfs=1, numvfs=
             log.error("FAIL - VM is not running on destination")
         else:
             log.info("==== pong: migrate destination -> source ====")
-            if vm.migrate_back(dest_session, env["source_ip_address"]):
+            if vm.migrate_back(dest_session, env["source_ip_address"], timeout=60):
                 session = vm.wait_for_login(vm_ip_address)
                 migration_result = vm.check_device(session, test_device_list)
                 session.close()
