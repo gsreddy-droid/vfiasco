@@ -19,8 +19,8 @@ config/hosts/                    # per-host overrides (gitignored)
 
 The hostname is detected automatically via `socket.gethostname()`.
 When the hostname contains dots (FQDN), the short name is checked
-first (`config/hosts/virtlab1024/`), then the full name
-(`config/hosts/virtlab1024.lab.eng.rdu2.redhat.com/`).
+first (`config/hosts/myhost/`), then the full name
+(`config/hosts/myhost.example.com/`).
 When a host-specific file exists it is used instead of the default —
 there is no merging. Callers do not need to change; the resolution
 happens transparently inside `config_parser()`.
