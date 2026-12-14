@@ -33,7 +33,7 @@ import textwrap
 # Add project root to path so utils/config is importable when run directly.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from utils import config, paths
+from utils import config, host, paths
 
 # Per-architecture defaults.
 ARCH_MACHINE_TYPE = {
@@ -164,13 +164,7 @@ def run(cmd, check=True, **kwargs):
 
 def start_services():
     """Start libvirt services and the default network."""
-    monolithic = (
-        subprocess.run(
-            "systemctl is-enabled --quiet libvirtd || systemctl is-active --quiet libvirtd 2>/dev/null",
-            shell=True,
-        ).returncode
-        == 0
-    )
+    monolithic = host.libvirt_service_name() == "libvirtd"
 
     units = (
         ["libvirtd"]
@@ -187,7 +181,13 @@ def start_services():
         check=False,
     )
     run("virsh net-autostart default 2>/dev/null", check=False)
-    run("virsh net-start default 2>/dev/null", check=False)
+    active_networks = subprocess.run(
+        ["virsh", "net-list", "--name"],
+        capture_output=True,
+        text=True,
+    ).stdout.split()
+    if "default" not in active_networks:
+        run("virsh net-start default", check=False)
 
 
 def _generate_grace_xml(name, image_file, mac_addr, memory_kib, vcpus):
